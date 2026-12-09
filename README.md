@@ -23,33 +23,6 @@ Outros comandos:
 - `npm run build` — geração do build estático em `dist/`
 - `npm run preview` — preview local do build gerado
 
-## Publicando novos textos (MDX)
-
-Crie um arquivo `.mdx` em `src/content/publications/` seguindo o schema definido em `src/content.config.ts`:
-
-```yaml
----
-title: "Título da publicação"
-description: "Subtítulo ou resumo curto."
-author: "Nome ou pseudônimo"
-pubDate: 2026-12-09
-category: "Política" # Filosofia | Sociologia | Política | Estética | Cultura | Games
-type: "ensaio"       # ensaio | critica
-medium: "musica"     # opcional: musica | games
-readingTime: 15
-issueNumber: "Nº 01" # opcional
-featured: false
-draft: false
-image:
-  src: "../../assets/publications/sua-capa.webp"
-  alt: "Descrição acessível da imagem"
-  caption: "Legenda opcional"
-  sourceLabel: "Nome da fonte"
-  sourceUrl: "https://exemplo.com/fonte"
-  position: "50% 24%"
----
-```
-
 ## Deploy na Vercel
 
 O projeto é 100% estático e já inclui `vercel.json` configurado (`framework: "astro"`, `buildCommand: "npm run build"`, `outputDirectory: "dist"`). Basta importar este repositório no painel da Vercel e publicar.
