@@ -1,0 +1,589 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/contracampo-logo.webp';
+import { CATEGORIES } from '../lib/publications';
+
+interface Props {
+  currentPath?: string;
+}
+
+const currentPath = Astro.props.currentPath ?? Astro.url.pathname;
+
+const navItems = [
+  { label: 'Início', href: '/', index: '01' },
+  { label: 'Ensaios', href: '/ensaios', index: '02' },
+  { label: 'Críticas', href: '/criticas', index: '03' },
+  { label: 'Arquivo', href: '/arquivo', index: '04' },
+  { label: 'Sobre', href: '/sobre', index: '05' },
+] as const;
+
+function isActive(href: string, pathname: string): boolean {
+  const normalized = pathname.replace(/\/+$/, '') || '/';
+  if (href === '/') return normalized === '/';
+  return normalized === href || normalized.startsWith(`${href}/`);
+}
+---
+
+<header class="sticky top-0 z-40 bg-paper border-b border-ink/20">
+  <div class="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12 h-16 md:h-[72px] grid grid-cols-[1fr_auto_1fr] items-center">
+    <!-- Left: Hamburger trigger (Desktop & Mobile) -->
+    <div class="justify-self-start flex items-center">
+      <button
+        type="button"
+        id="fs-menu-toggle"
+        aria-expanded="false"
+        aria-controls="fs-nav-overlay"
+        aria-label="Abrir menu de navegação"
+        class="group inline-flex items-center gap-3 h-10 -ml-2 px-2 cursor-pointer text-ink hover:text-accent transition-colors duration-150"
+      >
+        <span class="relative flex flex-col justify-center items-start w-[22px] h-5 gap-[6px]" aria-hidden="true">
+          <span
+            data-burger-top
+            class="block w-[22px] h-[1.5px] bg-current origin-center will-change-transform"
+          ></span>
+          <span
+            data-burger-bottom
+            class="block w-[16px] group-hover:w-[22px] h-[1.5px] bg-current origin-center transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+          ></span>
+        </span>
+        <span class="hidden sm:inline font-mono text-[13px] tracking-[0.08em] uppercase leading-none">
+          Menu
+        </span>
+      </button>
+    </div>
+
+    <!-- Center: Original CONTRACAMPO logo mathematically centered -->
+    <div class="justify-self-center flex items-center">
+      <a
+        href="/"
+        class="inline-flex items-center shrink-0 focus-visible:outline-offset-4"
+        aria-label="CONTRACAMPO — Página inicial"
+      >
+        <Image
+          src={logo}
+          alt="CONTRACAMPO"
+          class="h-[18px] sm:h-[21px] md:h-[24px] w-auto block select-none"
+          loading="eager"
+          decoding="sync"
+        />
+      </a>
+    </div>
+
+    <!-- Right: Quiet architectural balance -->
+    <div class="justify-self-end flex items-center" aria-hidden="true"></div>
+  </div>
+</header>
+
+<!-- Full-Screen Navigation Overlay (Desktop & Mobile — GSAP Timeline + Motion Interactive Physics) -->
+<div
+  id="fs-nav-overlay"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Menu de navegação"
+  aria-hidden="true"
+  data-open="false"
+  class="fixed inset-0 z-[60] pointer-events-none invisible"
+>
+  <!-- Leading oxblood (#8F302D) curtain wipe layer -->
+  <div
+    data-fs-wipe-accent
+    style="clip-path: inset(0% 0% 100% 0%);"
+    class="absolute inset-0 bg-accent will-change-transform"
+    aria-hidden="true"
+  ></div>
+
+  <!-- Primary matte paper (#E9E7DF) full-screen stage -->
+  <div
+    data-fs-stage
+    style="clip-path: inset(0% 0% 100% 0%);"
+    class="absolute inset-0 bg-paper flex flex-col overflow-y-auto"
+  >
+    <div class="fs-nav-grain" aria-hidden="true"></div>
+
+    <!-- Mirrored top bar inside full-screen menu -->
+    <div class="relative z-10 border-b border-ink/20 shrink-0">
+      <div class="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12 h-16 md:h-[72px] grid grid-cols-[1fr_auto_1fr] items-center">
+        <div class="justify-self-start">
+          <button
+            type="button"
+            id="fs-menu-close"
+            aria-label="Fechar menu de navegação"
+            class="group inline-flex items-center gap-3 h-10 -ml-2 px-2 cursor-pointer text-ink hover:text-accent transition-colors duration-150"
+          >
+            <span class="relative flex items-center justify-center w-[22px] h-5" aria-hidden="true">
+              <span
+                data-close-bar-1
+                class="absolute block w-[20px] h-[1.5px] bg-current rotate-45"
+              ></span>
+              <span
+                data-close-bar-2
+                class="absolute block w-[20px] h-[1.5px] bg-current -rotate-45"
+              ></span>
+            </span>
+            <span class="hidden sm:inline font-mono text-[13px] tracking-[0.08em] uppercase leading-none">
+              Fechar
+            </span>
+          </button>
+        </div>
+
+        <div class="justify-self-center">
+          <a
+            href="/"
+            data-fs-nav-link
+            class="inline-flex items-center shrink-0 focus-visible:outline-offset-4"
+            aria-label="CONTRACAMPO — Página inicial"
+          >
+            <Image
+              src={logo}
+              alt="CONTRACAMPO"
+              class="h-[18px] sm:h-[21px] md:h-[24px] w-auto block select-none"
+              loading="eager"
+            />
+          </a>
+        </div>
+
+        <div class="justify-self-end hidden sm:flex items-center">
+          <span class="font-mono text-[13px] tracking-[0.08em] uppercase text-ink-muted">
+            ESC
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Full-Screen Navigation Content -->
+    <div class="relative z-10 flex-1 flex flex-col justify-center">
+      <div class="w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12 py-8 sm:py-10 lg:py-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          <!-- Left: Monumental primary routes -->
+          <nav aria-label="Navegação principal" class="lg:col-span-7">
+            <p
+              data-fs-meta
+              class="font-mono text-[13px] uppercase tracking-[0.08em] text-ink-muted mb-5"
+            >
+              Índice
+            </p>
+
+            <ul role="list">
+              {navItems.map((item) => {
+                const active = isActive(item.href, currentPath);
+                return (
+                  <li class="relative">
+                    <div
+                      data-fs-rule
+                      style="transform: scaleX(0); transform-origin: left center;"
+                      class="w-full h-px bg-ink/20"
+                      aria-hidden="true"
+                    ></div>
+                    <div class="overflow-hidden">
+                      <a
+                        href={item.href}
+                        data-fs-primary-link
+                        data-fs-nav-link
+                        aria-current={active ? 'page' : undefined}
+                        class:list={[
+                          'group flex items-baseline justify-between gap-4 py-3 sm:py-4 transition-colors duration-150',
+                          active ? 'text-accent' : 'text-ink hover:text-accent',
+                        ]}
+                      >
+                        <span class="flex items-baseline gap-4 sm:gap-6">
+                          <span
+                            data-fs-index
+                            class:list={[
+                              'font-mono text-[13px] tabular-nums tracking-[0.06em] transition-colors duration-150',
+                              active ? 'text-accent font-medium' : 'text-ink-muted group-hover:text-accent',
+                            ]}
+                          >
+                            {item.index}
+                          </span>
+                          <span
+                            data-fs-label
+                            class="inline-block font-display text-[clamp(2.25rem,5.5vw,4.5rem)] leading-[1.06] tracking-[-0.005em] will-change-transform"
+                          >
+                            {item.label}
+                          </span>
+                        </span>
+
+                        <span
+                          data-fs-arrow
+                          class:list={[
+                            'font-mono text-base sm:text-lg leading-none will-change-transform',
+                            active ? 'text-accent opacity-100' : 'text-ink-muted opacity-40 group-hover:opacity-100 group-hover:text-accent',
+                          ]}
+                          aria-hidden="true"
+                        >
+                          {active ? '●' : '→'}
+                        </span>
+                      </a>
+                    </div>
+                  </li>
+                );
+              })}
+              <li aria-hidden="true">
+                <div
+                  data-fs-rule
+                  style="transform: scaleX(0); transform-origin: left center;"
+                  class="w-full h-px bg-ink/20"
+                ></div>
+              </li>
+            </ul>
+          </nav>
+
+          <!-- Right: Secondary Atravessamentos & editorial note -->
+          <div class="lg:col-span-5 lg:border-l lg:border-ink/20 lg:pl-12 flex flex-col justify-between h-full">
+            <div>
+              <p
+                data-fs-meta
+                class="font-mono text-[13px] uppercase tracking-[0.08em] text-ink-muted mb-5"
+              >
+                Categorias / atravessamentos
+              </p>
+
+              <ul role="list" class="divide-y divide-ink/15 border-t border-b border-ink/15">
+                {CATEGORIES.map((category) => {
+                  const catHref = `/categorias/${category.slug}`;
+                  const active = isActive(catHref, currentPath);
+                  return (
+                    <li data-fs-secondary>
+                      <a
+                        href={catHref}
+                        data-fs-secondary-link
+                        data-fs-nav-link
+                        aria-current={active ? 'page' : undefined}
+                        class:list={[
+                          'group flex items-center justify-between py-3.5 transition-colors duration-150',
+                          active ? 'text-accent' : 'text-ink hover:text-accent',
+                        ]}
+                      >
+                        <span class="flex items-baseline gap-3.5">
+                          <span class="font-mono text-[13px] text-ink-muted tabular-nums group-hover:text-accent transition-colors duration-150">
+                            {category.index}
+                          </span>
+                          <span
+                            data-fs-cat-label
+                            class="inline-block font-sans text-base sm:text-[1.0625rem] font-medium will-change-transform"
+                          >
+                            {category.name}
+                          </span>
+                        </span>
+                        <span
+                          class="font-mono text-[13px] text-ink-muted group-hover:text-accent transition-colors duration-150"
+                          aria-hidden="true"
+                        >
+                          ↗
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+
+            <div data-fs-meta class="mt-8 lg:mt-12 pt-5 border-t border-ink/15">
+              <p class="font-mono text-[13px] tracking-[0.04em] text-ink-muted">
+                Ouvir também é uma forma de pensar.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .fs-nav-grain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.028;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23grain)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 220px 220px;
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { animate } from 'motion';
+
+  const MOTION_SNAP = [0.22, 1, 0.36, 1] as const;
+
+  let activeAbort: AbortController | null = null;
+
+  function initFullScreenNav() {
+    if (activeAbort) activeAbort.abort();
+    const abort = new AbortController();
+    activeAbort = abort;
+    const { signal } = abort;
+
+    const toggleBtn = document.getElementById('fs-menu-toggle');
+    const closeBtn = document.getElementById('fs-menu-close');
+    const overlay = document.getElementById('fs-nav-overlay');
+    if (!toggleBtn || !closeBtn || !overlay) return;
+
+    const accentWipe = overlay.querySelector<HTMLElement>('[data-fs-wipe-accent]');
+    const stage = overlay.querySelector<HTMLElement>('[data-fs-stage]');
+    const burgerTop = toggleBtn.querySelector<HTMLElement>('[data-burger-top]');
+    const burgerBottom = toggleBtn.querySelector<HTMLElement>('[data-burger-bottom]');
+    const primaryLinks = Array.from(overlay.querySelectorAll<HTMLElement>('[data-fs-primary-link]'));
+    const secondaryItems = Array.from(overlay.querySelectorAll<HTMLElement>('[data-fs-secondary]'));
+    const secondaryLinks = Array.from(overlay.querySelectorAll<HTMLElement>('[data-fs-secondary-link]'));
+    const rules = Array.from(overlay.querySelectorAll<HTMLElement>('[data-fs-rule]'));
+    const metas = Array.from(overlay.querySelectorAll<HTMLElement>('[data-fs-meta]'));
+    const navLinks = Array.from(overlay.querySelectorAll<HTMLAnchorElement>('[data-fs-nav-link]'));
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let isOpen = false;
+    let tl: gsap.core.Timeline | null = null;
+
+    // Reset clean closed state on every page load
+    document.documentElement.style.overflow = '';
+    overlay.dataset.open = 'false';
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.classList.add('pointer-events-none', 'invisible');
+
+    const morphBurger = (open: boolean) => {
+      if (!burgerTop || !burgerBottom) return;
+      if (prefersReduced) {
+        burgerTop.style.transform = open ? 'translateY(3.75px) rotate(45deg)' : '';
+        burgerBottom.style.transform = open ? 'translateY(-3.75px) rotate(-45deg)' : '';
+        return;
+      }
+      animate(
+        burgerTop,
+        { y: open ? 3.75 : 0, rotate: open ? 45 : 0 },
+        { duration: 0.28, ease: MOTION_SNAP },
+      );
+      animate(
+        burgerBottom,
+        { y: open ? -3.75 : 0, rotate: open ? -45 : 0, width: open ? 22 : 16 },
+        { duration: 0.28, ease: MOTION_SNAP },
+      );
+    };
+
+    const openMenu = () => {
+      if (isOpen) return;
+      isOpen = true;
+      tl?.kill();
+
+      toggleBtn.setAttribute('aria-expanded', 'true');
+      toggleBtn.setAttribute('aria-label', 'Fechar menu de navegação');
+      overlay.dataset.open = 'true';
+      overlay.setAttribute('aria-hidden', 'false');
+      overlay.classList.remove('pointer-events-none', 'invisible');
+      document.documentElement.style.overflow = 'hidden';
+
+      morphBurger(true);
+
+      if (prefersReduced) {
+        if (accentWipe) accentWipe.style.clipPath = 'inset(0% 0% 0% 0%)';
+        if (stage) stage.style.clipPath = 'inset(0% 0% 0% 0%)';
+        gsap.set([...primaryLinks, ...secondaryItems, ...metas], { yPercent: 0, y: 0, opacity: 1 });
+        gsap.set(rules, { scaleX: 1 });
+        closeBtn.focus();
+        return;
+      }
+
+      gsap.set(accentWipe, { clipPath: 'inset(0% 0% 100% 0%)' });
+      gsap.set(stage, { clipPath: 'inset(0% 0% 100% 0%)' });
+      gsap.set(primaryLinks, { y: 0, yPercent: 112, opacity: 0 });
+      gsap.set(rules, { scaleX: 0, transformOrigin: 'left center' });
+      gsap.set(secondaryItems, { y: 16, opacity: 0 });
+      gsap.set(metas, { y: 10, opacity: 0 });
+
+      tl = gsap.timeline({
+        onComplete: () => {
+          closeBtn.focus({ preventScroll: true });
+        },
+      });
+
+      tl.to(accentWipe, {
+        clipPath: 'inset(0% 0% 0% 0%)',
+        duration: 0.46,
+        ease: 'power4.inOut',
+      })
+        .to(
+          stage,
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            duration: 0.56,
+            ease: 'power4.inOut',
+          },
+          0.07,
+        )
+        .to(
+          rules,
+          {
+            scaleX: 1,
+            duration: 0.52,
+            stagger: 0.045,
+            ease: 'power3.out',
+          },
+          0.26,
+        )
+        .to(
+          primaryLinks,
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.62,
+            stagger: 0.055,
+            ease: 'power4.out',
+          },
+          0.28,
+        )
+        .to(
+          metas,
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.4,
+            stagger: 0.06,
+            ease: 'power3.out',
+          },
+          0.32,
+        )
+        .to(
+          secondaryItems,
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.46,
+            stagger: 0.045,
+            ease: 'power3.out',
+          },
+          0.38,
+        );
+    };
+
+    const closeMenu = (immediate = false) => {
+      if (!isOpen) return;
+      isOpen = false;
+      tl?.kill();
+
+      toggleBtn.setAttribute('aria-expanded', 'false');
+      toggleBtn.setAttribute('aria-label', 'Abrir menu de navegação');
+      overlay.dataset.open = 'false';
+      overlay.setAttribute('aria-hidden', 'true');
+      document.documentElement.style.overflow = '';
+      morphBurger(false);
+
+      const finishClose = () => {
+        overlay.classList.add('pointer-events-none', 'invisible');
+      };
+
+      if (immediate || prefersReduced) {
+        if (accentWipe) accentWipe.style.clipPath = 'inset(0% 0% 100% 0%)';
+        if (stage) stage.style.clipPath = 'inset(0% 0% 100% 0%)';
+        finishClose();
+        if (!immediate) toggleBtn.focus({ preventScroll: true });
+        return;
+      }
+
+      tl = gsap.timeline({
+        onComplete: () => {
+          finishClose();
+          toggleBtn.focus({ preventScroll: true });
+        },
+      });
+
+      tl.to([...primaryLinks, ...secondaryItems, ...metas], {
+        y: -14,
+        opacity: 0,
+        duration: 0.22,
+        ease: 'power2.in',
+      })
+        .to(
+          stage,
+          {
+            clipPath: 'inset(0% 0% 100% 0%)',
+            duration: 0.46,
+            ease: 'power4.inOut',
+          },
+          0.1,
+        )
+        .to(
+          accentWipe,
+          {
+            clipPath: 'inset(0% 0% 100% 0%)',
+            duration: 0.46,
+            ease: 'power4.inOut',
+          },
+          0.16,
+        );
+    };
+
+    toggleBtn.addEventListener('click', () => (isOpen ? closeMenu() : openMenu()), { signal });
+    closeBtn.addEventListener('click', () => closeMenu(), { signal });
+
+    document.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key === 'Escape' && isOpen) closeMenu();
+      },
+      { signal },
+    );
+
+    // Close smoothly on link click (including same-route clicks)
+    navLinks.forEach((link) => {
+      link.addEventListener(
+        'click',
+        () => {
+          const targetPath = new URL(link.href, window.location.origin).pathname.replace(/\/+$/, '') || '/';
+          const currentNorm = window.location.pathname.replace(/\/+$/, '') || '/';
+          if (targetPath === currentNorm) {
+            closeMenu(false);
+          } else {
+            closeMenu(true);
+          }
+        },
+        { signal },
+      );
+    });
+
+    // Motion interactive hover physics on primary monumental links
+    if (!prefersReduced) {
+      primaryLinks.forEach((link) => {
+        const label = link.querySelector<HTMLElement>('[data-fs-label]');
+        const arrow = link.querySelector<HTMLElement>('[data-fs-arrow]');
+        if (!label) return;
+
+        link.addEventListener(
+          'mouseenter',
+          () => {
+            animate(label, { x: 14 }, { duration: 0.24, ease: MOTION_SNAP });
+            if (arrow) animate(arrow, { x: 6 }, { duration: 0.24, ease: MOTION_SNAP });
+          },
+          { signal },
+        );
+        link.addEventListener(
+          'mouseleave',
+          () => {
+            animate(label, { x: 0 }, { duration: 0.28, ease: MOTION_SNAP });
+            if (arrow) animate(arrow, { x: 0 }, { duration: 0.28, ease: MOTION_SNAP });
+          },
+          { signal },
+        );
+      });
+
+      secondaryLinks.forEach((link) => {
+        const label = link.querySelector<HTMLElement>('[data-fs-cat-label]');
+        if (!label) return;
+
+        link.addEventListener(
+          'mouseenter',
+          () => animate(label, { x: 8 }, { duration: 0.22, ease: MOTION_SNAP }),
+          { signal },
+        );
+        link.addEventListener(
+          'mouseleave',
+          () => animate(label, { x: 0 }, { duration: 0.24, ease: MOTION_SNAP }),
+          { signal },
+        );
+      });
+    }
+  }
+
+  initFullScreenNav();
+  document.addEventListener('astro:page-load', initFullScreenNav);
+</script>

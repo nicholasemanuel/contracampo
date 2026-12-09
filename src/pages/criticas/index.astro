@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PublicationGrid from '../../components/PublicationGrid.astro';
+import { getPublishedPublications } from '../../lib/publications';
+
+const all = await getPublishedPublications();
+const criticas = all.filter((item) => item.data.type === 'critica');
+---
+
+<BaseLayout
+  title="Críticas"
+  description="Críticas de música e games publicadas na CONTRACAMPO."
+>
+  <section class="py-8 sm:py-10 lg:py-14">
+    <div class="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12">
+      <Breadcrumbs items={[{ label: 'Início', href: '/' }, { label: 'Críticas' }]} />
+
+      <header class="flex items-baseline justify-between gap-4 pb-6 mb-10 border-b border-ink">
+        <h1 class="font-display text-[clamp(2.5rem,5vw,4rem)] leading-[0.95] tracking-[-0.01em] text-ink">
+          Críticas
+        </h1>
+        <p class="font-mono text-[13px] text-ink-muted tabular-nums">
+          {`${String(criticas.length).padStart(2, '0')} ${criticas.length === 1 ? 'texto' : 'textos'}`}
+        </p>
+      </header>
+
+      <PublicationGrid
+        publications={criticas}
+        headingLevel="h2"
+        emptyMessage="Nenhuma crítica publicada no momento."
+      />
+    </div>
+  </section>
+</BaseLayout>

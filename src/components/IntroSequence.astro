@@ -1,0 +1,406 @@
+---
+import { getImage } from 'astro:assets';
+import logoAsset from '../assets/contracampo-logo.webp';
+
+const logoOptimized = await getImage({ src: logoAsset, format: 'webp' });
+const logoSrc = logoOptimized.src;
+
+// Exact measured horizontal partitions of the 2044x198 original CONTRACAMPO mark.
+// Preserves 100% of original glyph geometry and proportions — zero recreated fonts.
+const GLYPHS = [
+  { char: 'C', left: 0.0, right: 91.1, dir: -1, rot: -4 },
+  { char: 'O', left: 8.9, right: 81.21, dir: 1, rot: 3.5 },
+  { char: 'N', left: 18.79, right: 71.67, dir: -1, rot: -3.5 },
+  { char: 'T', left: 28.33, right: 63.75, dir: 1, rot: 2.5 },
+  { char: 'R', left: 36.25, right: 55.38, dir: -1, rot: -2.5 },
+  { char: 'A', left: 44.62, right: 46.48, dir: 1, rot: 0 },
+  { char: 'C', left: 53.52, right: 38.45, dir: -1, rot: 2.5 },
+  { char: 'A', left: 61.55, right: 28.52, dir: 1, rot: -2.5 },
+  { char: 'M', left: 71.48, right: 18.54, dir: -1, rot: 3.5 },
+  { char: 'P', left: 81.46, right: 10.03, dir: 1, rot: -3.5 },
+  { char: 'O', left: 89.97, right: 0.0, dir: -1, rot: 4 },
+] as const;
+---
+
+<div
+  id="cc-intro-stage"
+  role="presentation"
+  aria-label="Abertura CONTRACAMPO"
+  class="fixed inset-0 z-[70] bg-paper flex flex-col items-center justify-center overflow-hidden select-none"
+>
+  <!-- Paper grain inside curtain so transition matches substrate seamlessly -->
+  <div class="cc-intro-grain" aria-hidden="true"></div>
+
+  <!-- Architectural Swiss registration guides -->
+  <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+    <div
+      data-intro-rail-v
+      style="transform: scaleY(0); transform-origin: top center;"
+      class="absolute top-0 bottom-0 left-[6vw] w-px bg-ink/12"
+    ></div>
+    <div
+      data-intro-rail-v
+      style="transform: scaleY(0); transform-origin: bottom center;"
+      class="absolute top-0 bottom-0 right-[6vw] w-px bg-ink/12"
+    ></div>
+    <div
+      data-intro-rail-h
+      style="transform: scaleX(0); transform-origin: center;"
+      class="absolute left-0 right-0 top-[72px] h-px bg-ink/12"
+    ></div>
+    <div
+      data-intro-rail-h
+      style="transform: scaleX(0); transform-origin: center;"
+      class="absolute left-0 right-0 bottom-[72px] h-px bg-ink/12"
+    ></div>
+  </div>
+
+  <!-- Skip control (zero bottom line) -->
+  <button
+    type="button"
+    id="cc-intro-skip"
+    style="opacity: 0;"
+    class="absolute top-5 right-5 sm:top-7 sm:right-8 z-20 font-mono text-[13px] tracking-[0.06em] uppercase text-ink-muted hover:text-accent transition-colors duration-150 cursor-pointer px-2 py-1"
+  >
+    Pular
+  </button>
+
+  <!-- Central construction stage -->
+  <div
+    id="cc-intro-lockup"
+    class="relative z-10 w-[min(86vw,920px)] px-2 sm:px-4"
+  >
+    <!-- Corner registration marks in #8F302D -->
+    <div class="pointer-events-none absolute -top-6 -left-1 w-3.5 h-3.5 border-t border-l border-accent" style="opacity: 0;" data-intro-corner aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -top-6 -right-1 w-3.5 h-3.5 border-t border-r border-accent" style="opacity: 0;" data-intro-corner aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -bottom-6 -left-1 w-3.5 h-3.5 border-b border-l border-accent" style="opacity: 0;" data-intro-corner aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -bottom-6 -right-1 w-3.5 h-3.5 border-b border-r border-accent" style="opacity: 0;" data-intro-corner aria-hidden="true"></div>
+
+    <!-- Top editorial composing hairline -->
+    <div
+      data-intro-rule-top
+      style="transform: scaleX(0); transform-origin: center;"
+      class="w-full h-px bg-ink/25 mb-5 sm:mb-7"
+      aria-hidden="true"
+    ></div>
+
+    <!-- Logo construction viewport preserving exact 2044:198 aspect ratio -->
+    <div class="relative w-full aspect-[2044/198]">
+      <!-- 11 precision column slots: modular oxblood (#8F302D) shutter + pixel-exact sliced glyph -->
+      <div id="cc-intro-glyphs" class="absolute inset-0">
+        {GLYPHS.map((g, i) => {
+          const widthPct = 100 - g.left - g.right;
+          const imgWidthPct = (100 / widthPct) * 100;
+          const imgLeftPct = -(g.left / widthPct) * 100;
+          return (
+            <div
+              style={`left: ${g.left}%; width: ${widthPct}%;`}
+              class="absolute top-0 bottom-0 overflow-hidden"
+            >
+              <!-- Modular oxblood (#8F302D) vertical counterpoint shutter with crisp 2px rhythm gap -->
+              <div
+                data-intro-block
+                data-dir={g.dir}
+                data-index={i}
+                style={`transform: translateY(${g.dir * -106}%);`}
+                class="absolute top-0 bottom-0 left-[1.5px] right-[1.5px] bg-accent z-10 pointer-events-none will-change-transform"
+                aria-hidden="true"
+              ></div>
+
+              <!-- Real original letter slice emerging behind the shutter in counterpoint -->
+              <div
+                data-intro-glyph
+                data-dir={g.dir}
+                data-rot={g.rot}
+                data-index={i}
+                style={`opacity: 0; transform: translateY(${g.dir * 108}%) rotate(${g.rot}deg) scale(1.08);`}
+                class="absolute inset-0 will-change-transform"
+              >
+                <img
+                  src={logoSrc}
+                  alt=""
+                  aria-hidden="true"
+                  width="2044"
+                  height="198"
+                  decoding="sync"
+                  loading="eager"
+                  style={`width: ${imgWidthPct}%; left: ${imgLeftPct}%; max-width: none;`}
+                  class="absolute top-0 h-full block select-none pointer-events-none"
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <!-- Unified lossless original mark cross-locked at completion for zero subpixel seam -->
+      <img
+        id="cc-intro-unified"
+        src={logoSrc}
+        alt="CONTRACAMPO"
+        width="2044"
+        height="198"
+        decoding="sync"
+        loading="eager"
+        style="opacity: 0;"
+        class="absolute inset-0 w-full h-full block select-none pointer-events-none z-20"
+      />
+    </div>
+
+    <!-- Bottom composing hairline + oxblood (#8F302D) registration sweep -->
+    <div
+      data-intro-rule-bottom
+      style="transform: scaleX(0); transform-origin: center;"
+      class="relative w-full h-px bg-ink/25 mt-5 sm:mt-7 overflow-hidden"
+      aria-hidden="true"
+    >
+      <div
+        data-intro-accent-sweep
+        style="transform: scaleX(0); transform-origin: left center;"
+        class="absolute inset-0 bg-accent"
+      ></div>
+    </div>
+
+    <!-- Minimal editorial concept line + live glyph assembly counter -->
+    <div class="mt-4 sm:mt-5 flex items-center justify-between gap-4 font-mono text-[12px] sm:text-[13px] tracking-[0.08em] uppercase text-ink-muted">
+      <span data-intro-caption style="opacity: 0;">
+        Ouvir também é uma forma de pensar
+      </span>
+      <span data-intro-counter style="opacity: 0;" class="tabular-nums text-accent font-medium">
+        00 / 11
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- Visibility controlled cleanly by html.cc-intro-pending set only on fresh load of / -->
+<style>
+  #cc-intro-stage {
+    display: none;
+  }
+
+  :global(html.cc-intro-pending) {
+    overflow: hidden;
+  }
+
+  :global(html.cc-intro-pending) #cc-intro-stage {
+    display: flex;
+  }
+
+  .cc-intro-grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.028;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23grain)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 220px 220px;
+  }
+</style>
+
+<script>
+  import { animate, stagger } from 'motion';
+
+  const SNAP_EASE = [0.22, 1, 0.36, 1] as const;
+  const MECHANICAL_EASE = [0.19, 1, 0.22, 1] as const;
+  const CURTAIN_EASE = [0.76, 0, 0.24, 1] as const;
+
+  function runIntroChoreography() {
+    const stage = document.getElementById('cc-intro-stage');
+    if (!stage || stage.dataset.ran === 'true') return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const win = window as Window & { __ccIntroDone?: boolean };
+    const shouldPlay =
+      document.documentElement.classList.contains('cc-intro-pending') &&
+      !prefersReduced &&
+      !win.__ccIntroDone;
+
+    if (!shouldPlay) {
+      document.documentElement.classList.remove('cc-intro-pending');
+      stage.setAttribute('aria-hidden', 'true');
+      document.documentElement.style.overflow = '';
+      return;
+    }
+
+    win.__ccIntroDone = true;
+    stage.dataset.ran = 'true';
+
+    const lockup = document.getElementById('cc-intro-lockup');
+    const unified = document.getElementById('cc-intro-unified');
+    const glyphsWrap = document.getElementById('cc-intro-glyphs');
+    const skipBtn = document.getElementById('cc-intro-skip');
+    const railsV = stage.querySelectorAll<HTMLElement>('[data-intro-rail-v]');
+    const railsH = stage.querySelectorAll<HTMLElement>('[data-intro-rail-h]');
+    const corners = stage.querySelectorAll<HTMLElement>('[data-intro-corner]');
+    const ruleTop = stage.querySelector<HTMLElement>('[data-intro-rule-top]');
+    const ruleBottom = stage.querySelector<HTMLElement>('[data-intro-rule-bottom]');
+    const accentSweep = stage.querySelector<HTMLElement>('[data-intro-accent-sweep]');
+    const caption = stage.querySelector<HTMLElement>('[data-intro-caption]');
+    const counter = stage.querySelector<HTMLElement>('[data-intro-counter]');
+    const blocks = Array.from(stage.querySelectorAll<HTMLElement>('[data-intro-block]'));
+    const glyphs = Array.from(stage.querySelectorAll<HTMLElement>('[data-intro-glyph]'));
+    const mainEl = document.getElementById('conteudo-principal');
+
+    let finished = false;
+    let exitTimer: number | undefined;
+    let lockTimer: number | undefined;
+    let counterTimer: number | undefined;
+
+    const cleanup = () => {
+      document.documentElement.classList.remove('cc-intro-pending');
+      stage.setAttribute('aria-hidden', 'true');
+      document.documentElement.style.overflow = '';
+      document.removeEventListener('keydown', onKeyDown);
+    };
+
+    const dismiss = (fast = false) => {
+      if (finished) return;
+      finished = true;
+      if (exitTimer) window.clearTimeout(exitTimer);
+      if (lockTimer) window.clearTimeout(lockTimer);
+      if (counterTimer) window.clearInterval(counterTimer);
+
+      const duration = fast ? 0.32 : 0.64;
+
+      if (lockup) {
+        animate(
+          lockup,
+          { y: [0, fast ? -14 : -26], opacity: [1, 0] },
+          { duration: fast ? 0.22 : 0.36, ease: SNAP_EASE },
+        );
+      }
+
+      if (skipBtn) {
+        animate(skipBtn, { opacity: 0 }, { duration: 0.16 });
+      }
+
+      if (mainEl) {
+        animate(
+          mainEl,
+          { y: [fast ? 8 : 18, 0], opacity: [0.9, 1] },
+          { duration: fast ? 0.3 : 0.56, delay: fast ? 0.04 : 0.14, ease: SNAP_EASE },
+        );
+      }
+
+      animate(
+        stage,
+        { clipPath: ['inset(0% 0% 0% 0%)', 'inset(0% 0% 100% 0%)'] },
+        { duration, delay: fast ? 0.05 : 0.12, ease: CURTAIN_EASE },
+      );
+
+      window.setTimeout(cleanup, Math.round((duration + (fast ? 0.08 : 0.16)) * 1000));
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') dismiss(true);
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    skipBtn?.addEventListener('click', () => dismiss(true));
+
+    if (skipBtn) {
+      animate(skipBtn, { opacity: [0, 1] }, { duration: 0.3, delay: 0.28, ease: SNAP_EASE });
+    }
+
+    // ACT I — Swiss registration grid & composing hairlines
+    animate(railsV, { scaleY: [0, 1] }, { duration: 0.62, delay: stagger(0.08), ease: SNAP_EASE });
+    animate(railsH, { scaleX: [0, 1] }, { duration: 0.62, delay: stagger(0.08, { startDelay: 0.05 }), ease: SNAP_EASE });
+
+    if (ruleTop) {
+      animate(ruleTop, { scaleX: [0, 1] }, { duration: 0.52, delay: 0.06, ease: SNAP_EASE });
+    }
+    if (ruleBottom) {
+      animate(ruleBottom, { scaleX: [0, 1] }, { duration: 0.52, delay: 0.12, ease: SNAP_EASE });
+    }
+
+    animate(
+      corners,
+      { opacity: [0, 1], scale: [0.55, 1] },
+      { duration: 0.34, delay: stagger(0.04, { startDelay: 0.18 }), ease: SNAP_EASE },
+    );
+
+    // Live assembly counter 01 -> 11 synchronized with glyph arrival
+    if (counter) {
+      animate(counter, { opacity: [0, 1] }, { duration: 0.24, delay: 0.2 });
+      let step = 0;
+      counterTimer = window.setInterval(() => {
+        step += 1;
+        counter.textContent = `${String(Math.min(step, 11)).padStart(2, '0')} / 11`;
+        if (step >= 11 && counterTimer) {
+          window.clearInterval(counterTimer);
+        }
+      }, 92);
+    }
+
+    // ACT II & III — Single-pass counterpoint construction radiating from center ('A' at index 5)
+    const centerIdx = 5;
+
+    blocks.forEach((block, i) => {
+      const dist = Math.abs(i - centerIdx);
+      const shutterDelay = 0.16 + dist * 0.075;
+      const dir = Number(block.dataset.dir || 1);
+
+      // Single-pass deterministic shutter wipe: enters from one side, pauses briefly, clears opposite side
+      animate(
+        block,
+        {
+          y: [`${dir * -106}%`, '0%', '0%', `${dir * 106}%`],
+        },
+        {
+          duration: 0.72,
+          delay: shutterDelay,
+          times: [0, 0.36, 0.5, 1],
+          ease: [MECHANICAL_EASE, 'linear', SNAP_EASE],
+        },
+      );
+    });
+
+    glyphs.forEach((glyph, i) => {
+      const dist = Math.abs(i - centerIdx);
+      const glyphDelay = 0.32 + dist * 0.075;
+      const dir = Number(glyph.dataset.dir || 1);
+      const rot = Number(glyph.dataset.rot || 0);
+
+      animate(
+        glyph,
+        {
+          y: [`${dir * 92}%`, '0%'],
+          rotate: [rot, 0],
+          scale: [1.08, 1],
+          opacity: [0, 1],
+        },
+        {
+          duration: 0.62,
+          delay: glyphDelay,
+          ease: MECHANICAL_EASE,
+        },
+      );
+    });
+
+    // Cross-lock unified lossless mark once all 11 glyphs settle (~1.42s)
+    if (unified && glyphsWrap) {
+      animate(unified, { opacity: [0, 1] }, { duration: 0.18, delay: 1.42, ease: 'easeOut' });
+      lockTimer = window.setTimeout(() => {
+        if (!finished) glyphsWrap.style.opacity = '0';
+      }, 1620);
+    }
+
+    // Bottom #8F302D registration sweep & concept caption
+    if (accentSweep) {
+      animate(accentSweep, { scaleX: [0, 1] }, { duration: 0.86, delay: 0.56, ease: SNAP_EASE });
+    }
+    if (caption) {
+      animate(
+        caption,
+        { opacity: [0, 1], y: [8, 0] },
+        { duration: 0.44, delay: 0.96, ease: SNAP_EASE },
+      );
+    }
+
+    // ACT IV — Hold resonant assembled mark, then lift cover curtain
+    exitTimer = window.setTimeout(() => dismiss(false), 2350);
+  }
+
+  runIntroChoreography();
+</script>

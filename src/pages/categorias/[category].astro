@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PublicationGrid from '../../components/PublicationGrid.astro';
+import CategoryIndex from '../../components/CategoryIndex.astro';
+import {
+  CATEGORIES,
+  type CategoryMeta,
+  type CategoryName,
+  getCategoryCounts,
+  getPublishedPublications,
+  matchesCategory,
+} from '../../lib/publications';
+
+export async function getStaticPaths() {
+  const all = await getPublishedPublications();
+  const counts = getCategoryCounts(all);
+
+  return CATEGORIES.map((category) => ({
+    params: { category: category.slug },
+    props: {
+      category,
+      publications: all.filter((item) => matchesCategory(item, category.name)),
+      counts,
+    },
+  }));
+}
+
+interface Props {
+  category: CategoryMeta;
+  publications: Awaited<ReturnType<typeof getPublishedPublications>>;
+  counts: Partial<Record<CategoryName, number>>;
+}
+
+const { category, publications, counts } = Astro.props;
+---
+
+<BaseLayout
+  title={category.name}
+  description={`Publicações da CONTRACAMPO na categoria ${category.name}.`}
+>
+  <section class="py-8 sm:py-10 lg:py-14">
+    <div class="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12">
+      <Breadcrumbs
+        items={[
+          { label: 'Início', href: '/' },
+          { label: 'Arquivo', href: '/arquivo' },
+          { label: category.name },
+        ]}
+      />
+
+      <header class="pb-6 mb-10 border-b border-ink">
+        <div class="flex items-center gap-2 font-mono text-[13px] tracking-[0.08em] uppercase mb-3">
+          <span class="text-accent font-medium">{category.index}</span>
+          <span class="text-concrete" aria-hidden="true">/</span>
+          <span class="text-ink-muted">Categoria</span>
+        </div>
+
+        <div class="flex items-baseline justify-between gap-4">
+          <h1 class="font-display text-[clamp(2.5rem,5vw,4rem)] leading-[0.95] tracking-[-0.01em] text-ink">
+            {category.name}
+          </h1>
+          <p class="font-mono text-[13px] text-ink-muted tabular-nums">
+            {`${String(publications.length).padStart(2, '0')} ${publications.length === 1 ? 'texto' : 'textos'}`}
+          </p>
+        </div>
+      </header>
+
+      <PublicationGrid
+        publications={publications}
+        headingLevel="h2"
+        emptyMessage={`Nenhuma publicação registrada em ${category.name} no momento.`}
+      />
+    </div>
+  </section>
+
+  <CategoryIndex
+    counts={counts}
+    activeSlug={category.slug}
+    heading="Todos os atravessamentos"
+  />
+</BaseLayout>

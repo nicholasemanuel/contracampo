@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+---
+
+<BaseLayout
+  title="Sobre"
+  description="Informações editoriais sobre a CONTRACAMPO."
+>
+  <section class="py-8 sm:py-10 lg:py-14">
+    <div class="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12">
+      <Breadcrumbs items={[{ label: 'Início', href: '/' }, { label: 'Sobre' }]} />
+
+      <header class="pb-6 mb-10 border-b border-ink">
+        <h1 class="font-display text-[clamp(2.5rem,5vw,4rem)] leading-[0.95] tracking-[-0.01em] text-ink">
+          Sobre
+        </h1>
+      </header>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
+        <div class="lg:col-span-7 editorial-prose">
+          <p>
+            A <strong>CONTRACAMPO</strong> é uma publicação digital independente dedicada à crítica
+            de música e games, explorando suas conexões com a filosofia, sociologia, política,
+            estética, psicologia e cultura.
+          </p>
+          <p>
+            Idealizada por dois amigos, ambos formados em Ciência da Computação, a publicação nasce
+            de interesses que vão muito além do entretenimento: a paixão pela música, pelos
+            videogames e, sobretudo, pelas questões sociais que atravessam a experiência humana.
+          </p>
+          <p>
+            Acreditamos que a cultura não existe isolada do mundo. Por trás de cada obra, existem
+            ideias, conflitos, comportamentos e estruturas que merecem ser investigados. É a partir
+            desse olhar que buscamos construir um espaço de reflexão, questionamento e pensamento
+            crítico.
+          </p>
+        </div>
+
+        <aside class="lg:col-span-5 lg:border-l lg:border-ink/20 lg:pl-10">
+          <dl class="divide-y divide-ink/20 border-t border-b border-ink/20 font-mono text-[13px]">
+            <div class="py-4 flex justify-between gap-4">
+              <dt class="text-ink-muted uppercase tracking-[0.06em]">Eixos</dt>
+              <dd class="text-ink text-right">Música e Games</dd>
+            </div>
+            <div class="py-4 flex justify-between gap-4">
+              <dt class="text-ink-muted uppercase tracking-[0.06em]">Formato</dt>
+              <dd class="text-ink text-right">Ensaios e críticas</dd>
+            </div>
+            <div class="py-4 flex justify-between gap-4">
+              <dt class="text-ink-muted uppercase tracking-[0.06em]">Atravessamentos</dt>
+              <dd class="text-ink text-right">Filosofia, Sociologia, Política, Estética, Cultura, Games</dd>
+            </div>
+            <div class="py-4 flex justify-between gap-4">
+              <dt class="text-ink-muted uppercase tracking-[0.06em]">Expediente</dt>
+              <dd class="text-ink-muted text-right">Espaço reservado</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

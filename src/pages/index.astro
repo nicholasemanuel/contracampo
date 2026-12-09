@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import IntroSequence from '../components/IntroSequence.astro';
+import HeroFeature from '../components/HeroFeature.astro';
+import PublicationGrid from '../components/PublicationGrid.astro';
+import CategoryIndex from '../components/CategoryIndex.astro';
+import {
+  getCategoryCounts,
+  getHomepagePublications,
+} from '../lib/publications';
+
+const { featured, latest, all } = await getHomepagePublications();
+const categoryCounts = getCategoryCounts(all);
+---
+
+<BaseLayout>
+  <IntroSequence slot="before-main" />
+  {featured && <HeroFeature publication={featured} />}
+
+  <section
+    aria-labelledby="latest-publications-heading"
+    class="border-t border-ink pt-10 pb-14 lg:pt-12 lg:pb-18"
+  >
+    <div class="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12">
+      <div class="flex items-baseline justify-between gap-4 pb-6 mb-8 border-b border-ink/20">
+        <h2
+          id="latest-publications-heading"
+          class="font-display text-[clamp(1.5rem,2.4vw,2rem)] leading-none tracking-[-0.005em] text-ink"
+        >
+          Últimas publicações
+        </h2>
+
+        <a href="/arquivo" class="editorial-link shrink-0">
+          <span>Ver todas</span>
+          <span class="editorial-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <PublicationGrid
+        publications={latest}
+        headingLevel="h3"
+        emptyMessage="Nenhuma publicação recente disponível no momento."
+      />
+    </div>
+  </section>
+
+  <CategoryIndex counts={categoryCounts} />
+</BaseLayout>

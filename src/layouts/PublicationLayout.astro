@@ -1,0 +1,201 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import {
+  type Publication,
+  formatISODate,
+  formatPublicationDate,
+  formatReadingTime,
+  getCategorySlug,
+  getMediumLabel,
+  getPublicationUrl,
+  getTypeLabel,
+} from '../lib/publications';
+
+interface Props {
+  publication: Publication;
+  previous?: Publication;
+  next?: Publication;
+}
+
+const { publication, previous, next } = Astro.props;
+const {
+  title,
+  description,
+  author,
+  pubDate,
+  category,
+  type,
+  medium,
+  readingTime,
+  issueNumber,
+  image,
+} = publication.data;
+
+const categoryUrl = `/categorias/${getCategorySlug(category)}`;
+const typeUrl = type === 'ensaio' ? '/ensaios' : '/criticas';
+const mediumLabel = getMediumLabel(medium);
+const showMedium = Boolean(mediumLabel && mediumLabel.toLowerCase() !== category.toLowerCase());
+const isPortraitImage = Boolean(image && image.src.height > image.src.width);
+const imagePos = image?.position ?? 'center';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  ogType="article"
+  ogImage={image?.src.src}
+  publishedTime={formatISODate(pubDate)}
+  author={author}
+>
+  <div slot="before-main" class="reading-progress-track" aria-hidden="true">
+    <div class="reading-progress-bar"></div>
+  </div>
+
+  <article class="py-8 sm:py-10 lg:py-14">
+    <div class="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12">
+      <Breadcrumbs
+        items={[
+          { label: 'Início', href: '/' },
+          { label: type === 'ensaio' ? 'Ensaios' : 'Críticas', href: typeUrl },
+          { label: category, href: categoryUrl },
+          { label: title },
+        ]}
+      />
+
+      <header class="max-w-[820px]">
+        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[13px] tracking-[0.06em] tabular-nums mb-5">
+          {issueNumber && (
+            <>
+              <span class="text-ink font-medium">{issueNumber}</span>
+              <span class="text-concrete" aria-hidden="true">/</span>
+            </>
+          )}
+          <a
+            href={categoryUrl}
+            class="text-accent font-medium uppercase hover:opacity-75 transition-opacity duration-150"
+          >
+            {category}
+          </a>
+          {showMedium && (
+            <>
+              <span class="text-concrete" aria-hidden="true">·</span>
+              <span class="text-ink-muted">{mediumLabel}</span>
+            </>
+          )}
+          <span class="text-concrete" aria-hidden="true">·</span>
+          <a
+            href={typeUrl}
+            class="text-ink-muted hover:text-ink transition-colors duration-150"
+          >
+            {getTypeLabel(type)}
+          </a>
+          <span class="text-concrete" aria-hidden="true">·</span>
+          <span class="text-ink-muted">{formatReadingTime(readingTime)}</span>
+          <span class="text-concrete" aria-hidden="true">·</span>
+          <time datetime={formatISODate(pubDate)} class="text-ink-muted">
+            {formatPublicationDate(pubDate)}
+          </time>
+        </div>
+
+        <h1 class="font-display text-[clamp(2.15rem,4.6vw,3.75rem)] leading-[1.12] tracking-[-0.005em] text-ink mb-6">
+          {title}
+        </h1>
+
+        <p class="text-lg leading-[1.6] text-ink/85 max-w-[58ch]">
+          {description}
+        </p>
+
+        {author && (
+          <p class="mt-5 pt-4 border-t border-ink/15 font-mono text-[13px] tracking-[0.04em] text-ink-muted">
+            Por <span class="text-ink font-medium">{author}</span>
+          </p>
+        )}
+      </header>
+
+      <figure class="mt-9 lg:mt-11 mb-10 lg:mb-14">
+        <div
+          class:list={[
+            'w-full bg-ink overflow-hidden',
+            isPortraitImage
+              ? 'flex items-center justify-center py-6 sm:py-8 lg:py-10'
+              : 'aspect-[16/9]',
+          ]}
+        >
+          {image ? (
+            <Image
+              src={image.src}
+              alt={image.alt}
+              style={isPortraitImage ? undefined : `object-position: ${imagePos};`}
+              class:list={[
+                'block',
+                isPortraitImage
+                  ? 'max-h-[580px] w-auto h-auto object-contain'
+                  : 'w-full h-full object-cover',
+              ]}
+              loading="eager"
+            />
+          ) : (
+            <div class="w-full h-full bg-ink" aria-hidden="true"></div>
+          )}
+        </div>
+        {(image?.caption || image?.sourceUrl) && (
+          <figcaption class="mt-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 font-mono text-[13px] text-ink-muted">
+            <span>{image.caption ?? ''}</span>
+            {image.sourceUrl && (
+              <a
+                href={image.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hover:text-accent transition-colors duration-150"
+              >
+                Fonte: {image.sourceLabel ?? image.sourceUrl} ↗
+              </a>
+            )}
+          </figcaption>
+        )}
+      </figure>
+
+      <div class="editorial-prose">
+        <slot />
+      </div>
+
+      <nav
+        aria-label="Navegação entre publicações"
+        class="mt-16 pt-8 border-t border-ink/25 grid grid-cols-1 md:grid-cols-2 gap-8"
+      >
+        <div>
+          {previous ? (
+            <a href={getPublicationUrl(previous)} class="group block">
+              <span class="block font-mono text-[13px] text-ink-muted mb-2">
+                ← Publicação anterior
+              </span>
+              <span class="font-display text-xl sm:text-2xl leading-[1.1] text-ink group-hover:text-accent transition-colors duration-150">
+                {previous.data.title}
+              </span>
+            </a>
+          ) : (
+            <a href="/arquivo" class="editorial-link">
+              <span aria-hidden="true">←</span>
+              <span>Voltar ao arquivo</span>
+            </a>
+          )}
+        </div>
+
+        <div class="md:text-right">
+          {next && (
+            <a href={getPublicationUrl(next)} class="group block">
+              <span class="block font-mono text-[13px] text-ink-muted mb-2">
+                Próxima publicação →
+              </span>
+              <span class="font-display text-xl sm:text-2xl leading-[1.1] text-ink group-hover:text-accent transition-colors duration-150">
+                {next.data.title}
+              </span>
+            </a>
+          )}
+        </div>
+      </nav>
+    </div>
+  </article>
+</BaseLayout>

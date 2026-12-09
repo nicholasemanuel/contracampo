@@ -1,0 +1,23 @@
+# Build outputs
+dist/
+.astro/
+.vercel/
+
+# Dependencies
+node_modules/
+
+# Logs
+npm-debug.log*
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Arquivos brutos de origem já convertidos para src/
+HEROES (1977) emancipação, ideologi.md
+1977_mono_heroes_mask_600h.webp

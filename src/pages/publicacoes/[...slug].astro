@@ -1,0 +1,34 @@
+---
+import { render } from 'astro:content';
+import PublicationLayout from '../../layouts/PublicationLayout.astro';
+import {
+  type Publication,
+  getPublishedPublications,
+} from '../../lib/publications';
+
+export async function getStaticPaths() {
+  const publications = await getPublishedPublications();
+
+  return publications.map((publication, index) => ({
+    params: { slug: publication.id },
+    props: {
+      publication,
+      previous: publications[index + 1],
+      next: publications[index - 1],
+    },
+  }));
+}
+
+interface Props {
+  publication: Publication;
+  previous?: Publication;
+  next?: Publication;
+}
+
+const { publication, previous, next } = Astro.props;
+const { Content } = await render(publication);
+---
+
+<PublicationLayout publication={publication} previous={previous} next={next}>
+  <Content />
+</PublicationLayout>

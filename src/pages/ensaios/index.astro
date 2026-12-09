@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PublicationGrid from '../../components/PublicationGrid.astro';
+import { getPublishedPublications } from '../../lib/publications';
+
+const all = await getPublishedPublications();
+const ensaios = all.filter((item) => item.data.type === 'ensaio');
+---
+
+<BaseLayout
+  title="Ensaios"
+  description="Ensaios publicados na CONTRACAMPO sobre música, games, filosofia, sociologia, política, estética e cultura."
+>
+  <section class="py-8 sm:py-10 lg:py-14">
+    <div class="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12">
+      <Breadcrumbs items={[{ label: 'Início', href: '/' }, { label: 'Ensaios' }]} />
+
+      <header class="flex items-baseline justify-between gap-4 pb-6 mb-10 border-b border-ink">
+        <h1 class="font-display text-[clamp(2.5rem,5vw,4rem)] leading-[0.95] tracking-[-0.01em] text-ink">
+          Ensaios
+        </h1>
+        <p class="font-mono text-[13px] text-ink-muted tabular-nums">
+          {`${String(ensaios.length).padStart(2, '0')} ${ensaios.length === 1 ? 'texto' : 'textos'}`}
+        </p>
+      </header>
+
+      <PublicationGrid
+        publications={ensaios}
+        headingLevel="h2"
+        emptyMessage="Nenhum ensaio publicado no momento."
+      />
+    </div>
+  </section>
+</BaseLayout>

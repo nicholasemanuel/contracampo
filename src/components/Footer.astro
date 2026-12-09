@@ -1,0 +1,50 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/contracampo-logo.webp';
+
+const navItems = [
+  { label: 'Início', href: '/' },
+  { label: 'Ensaios', href: '/ensaios' },
+  { label: 'Críticas', href: '/criticas' },
+  { label: 'Arquivo', href: '/arquivo' },
+  { label: 'Sobre', href: '/sobre' },
+] as const;
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="mt-auto border-t border-ink bg-paper">
+  <div class="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12 py-10 lg:py-12">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-7">
+      <a
+        href="/"
+        class="inline-flex items-center shrink-0 self-start"
+        aria-label="CONTRACAMPO — Página inicial"
+      >
+        <Image
+          src={logo}
+          alt="CONTRACAMPO"
+          class="h-[17px] sm:h-[20px] w-auto block select-none"
+          loading="lazy"
+        />
+      </a>
+
+      <nav aria-label="Navegação do rodapé" class="flex flex-wrap items-center gap-x-7 gap-y-3">
+        {navItems.map((item) => (
+          <a
+            href={item.href}
+            class="text-sm text-ink hover:text-accent transition-colors duration-150"
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+    </div>
+
+    <div class="mt-8 pt-5 border-t border-ink/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <p class="font-mono text-[13px] text-ink-muted tabular-nums">
+        © {currentYear} CONTRACAMPO. Todos os direitos reservados.
+      </p>
+    </div>
+  </div>
+</footer>

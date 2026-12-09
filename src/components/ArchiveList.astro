@@ -1,0 +1,89 @@
+---
+import {
+  type Publication,
+  formatISODate,
+  formatPublicationDate,
+  formatReadingTime,
+  getPublicationUrl,
+  getTypeLabel,
+} from '../lib/publications';
+
+interface Props {
+  publications: Publication[];
+  emptyMessage?: string;
+}
+
+const {
+  publications,
+  emptyMessage = 'Nenhuma publicação registrada no arquivo até o momento.',
+} = Astro.props;
+
+const byYear = publications.reduce<Record<string, Publication[]>>((acc, item) => {
+  const year = String(item.data.pubDate.getUTCFullYear());
+  if (!acc[year]) acc[year] = [];
+  acc[year].push(item);
+  return acc;
+}, {});
+
+const years = Object.keys(byYear).sort((a, b) => Number(b) - Number(a));
+---
+
+{years.length > 0 ? (
+  <div class="space-y-12">
+    {years.map((year) => (
+      <section aria-labelledby={`archive-year-${year}`}>
+        <div class="flex items-baseline justify-between pb-3 border-b border-ink">
+          <h2
+            id={`archive-year-${year}`}
+            class="font-display text-2xl sm:text-3xl leading-none text-ink tabular-nums"
+          >
+            {year}
+          </h2>
+          <span class="font-mono text-[13px] text-ink-muted tabular-nums">
+            {`${String(byYear[year].length).padStart(2, '0')} ${byYear[year].length === 1 ? 'publicação' : 'publicações'}`}
+          </span>
+        </div>
+
+        <ol class="divide-y divide-ink/20 border-b border-ink/20">
+          {byYear[year].map((publication) => {
+            const { title, pubDate, category, type, readingTime } = publication.data;
+            const url = getPublicationUrl(publication);
+            return (
+              <li>
+                <a
+                  href={url}
+                  class="group grid grid-cols-1 md:grid-cols-12 gap-y-2 md:gap-x-6 items-baseline py-5 transition-colors duration-150"
+                >
+                  <time
+                    datetime={formatISODate(pubDate)}
+                    class="md:col-span-2 font-mono text-[13px] text-ink-muted tabular-nums"
+                  >
+                    {formatPublicationDate(pubDate)}
+                  </time>
+
+                  <span class="md:col-span-6 font-sans text-lg font-medium leading-[1.35] text-ink group-hover:text-accent transition-colors duration-150">
+                    {title}
+                  </span>
+
+                  <div class="md:col-span-4 flex flex-wrap md:justify-end items-center gap-x-3 gap-y-1 font-mono text-[13px] tabular-nums">
+                    <span class="text-accent uppercase font-medium tracking-[0.06em]">
+                      {category}
+                    </span>
+                    <span class="text-concrete" aria-hidden="true">·</span>
+                    <span class="text-ink-muted">{getTypeLabel(type)}</span>
+                    <span class="text-concrete" aria-hidden="true">·</span>
+                    <span class="text-ink-muted">{formatReadingTime(readingTime)}</span>
+                  </div>
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    ))}
+  </div>
+) : (
+  <div role="status" class="border-t border-b border-ink/20 py-14">
+    <p class="font-mono text-[13px] text-ink-muted">{emptyMessage}</p>
+  </div>
+)}
